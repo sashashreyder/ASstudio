@@ -3,9 +3,13 @@ import { LANGUAGE_STORAGE_KEY } from "./config";
 export type Language = "pt" | "en";
 
 export function getInitialLanguage(): Language {
-  const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  if (saved === "pt" || saved === "en") {
-    return saved;
+  try {
+    const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved === "pt" || saved === "en") {
+      return saved;
+    }
+  } catch {
+    /* Private browsing can block storage. Fall through to the browser language. */
   }
 
   const browserLanguages = navigator.languages?.length
@@ -20,5 +24,9 @@ export function getInitialLanguage(): Language {
 }
 
 export function saveLanguage(language: Language): void {
-  localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    /* Ignore storage failures. The in-memory language still updates. */
+  }
 }

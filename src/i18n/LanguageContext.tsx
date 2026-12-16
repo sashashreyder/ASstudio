@@ -1,10 +1,12 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { CONFIG } from "../data";
 import { briefingFormLinks } from "./config";
 import {
   getInitialLanguage,
@@ -22,31 +24,65 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+function upsertMeta(attribute: "name" | "property", key: string, content: string) {
+  let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement("meta");
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute("content", content);
+}
+
 function updateDocumentMetadata(language: Language) {
-  const { title, description } = translations[language].meta;
+  const { title, description, imageAlt } = translations[language].meta;
+  const locale = language === "pt" ? "pt_BR" : "en_US";
+  const image = `${CONFIG.siteUrl}/optimized/hero-cinema.jpg`;
 
   document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
+  document.documentElement.setAttribute("data-lang", language);
   document.title = title;
 
-  let metaDescription = document.querySelector('meta[name="description"]');
-  if (!metaDescription) {
-    metaDescription = document.createElement("meta");
-    metaDescription.setAttribute("name", "description");
-    document.head.appendChild(metaDescription);
-  }
-  metaDescription.setAttribute("content", description);
+  upsertMeta("name", "description", description);
+  upsertMeta("property", "og:title", title);
+  upsertMeta("property", "og:description", description);
+  upsertMeta("property", "og:locale", locale);
+  upsertMeta("property", "og:image:alt", imageAlt);
+  upsertMeta("property", "og:image", image);
+  upsertMeta("property", "og:url", CONFIG.siteUrl);
+  upsertMeta("name", "twitter:title", title);
+  upsertMeta("name", "twitter:description", description);
+  upsertMeta("name", "twitter:image", image);
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(getInitialLanguage);
+  const pendingScroll = useRef<number | null>(null);
+  const fadeTimer = useRef<number | null>(null);
 
   const setLanguage = (nextLanguage: Language) => {
+    if (nextLanguage === language) return;
+    pendingScroll.current = window.scrollY;
+    document.documentElement.classList.add("is-lang-switching");
+    if (fadeTimer.current !== null) {
+      window.clearTimeout(fadeTimer.current);
+      fadeTimer.current = null;
+    }
     setLanguageState(nextLanguage);
     saveLanguage(nextLanguage);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     updateDocumentMetadata(language);
+    if (pendingScroll.current === null) return;
+
+    const y = pendingScroll.current;
+    pendingScroll.current = null;
+    window.scrollTo(0, y);
+    fadeTimer.current = window.setTimeout(() => {
+      document.documentElement.classList.remove("is-lang-switching");
+      fadeTimer.current = null;
+    }, 280);
   }, [language]);
 
   const value: LanguageContextValue = {

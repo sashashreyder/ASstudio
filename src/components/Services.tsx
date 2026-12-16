@@ -1,78 +1,124 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { CONFIG } from "../data";
 import { useLanguage } from "../i18n/LanguageContext";
+import type { Translations } from "../i18n/translations";
+import { ArrowIcon } from "./icons";
+import { Reveal } from "./Reveal";
 
-const MERCADO_LIVRE_URL = "https://servico.mercadolivre.com.br/MLB-7523337736#origin=share&sid=share&action=copy";
+function ServiceRow({ service }: { service: Translations["services"]["brand"] }) {
+  return (
+    <article className="service-row">
+      <span className="idx">{service.index}</span>
+      <div>
+        <h3>{service.title}</h3>
+        <p className="prose">{service.text}</p>
+      </div>
+    </article>
+  );
+}
 
 export function Services() {
-  const [openId, setOpenId] = useState<number | null>(null);
   const { t, formLink } = useLanguage();
+  const education = t.services.education;
 
   return (
-    <section id="servicos" className="pt-20 pb-10 bg-surface px-6">
-      <div className="max-w-4xl mx-auto">
-        <h2 className="section-title text-3xl font-bold mb-10 tracking-tight text-foreground">
-          {t.services.title}
-        </h2>
-        <div className="space-y-4">
-          {t.services.items.map((srv) => (
-            <div
-              key={srv.id}
-              className="border border-border rounded-3xl overflow-hidden bg-surface"
-            >
-              <button
-                onClick={() => setOpenId(openId === srv.id ? null : srv.id)}
-                className="w-full text-left p-6 md:p-8 flex justify-between items-center cursor-pointer"
+    <section id="servicos" className="band">
+      <div className="wrap section">
+        <Reveal>
+          <p className="eyebrow">{t.services.eyebrow}</p>
+          <h2 className="section-title">{t.services.title}</h2>
+          <p className="scope">{t.services.scope}</p>
+          <div className="brief">
+            <p className="prose">{t.services.brief}</p>
+            <p className="prose">
+              {t.services.briefBefore}
+              <a
+                className="inline-link"
+                href={CONFIG.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <div className="pr-4">
-                  <h3 className="text-xl font-bold text-foreground">
-                    {srv.title}
-                  </h3>
-                  <p className="text-secondary mt-1 text-sm md:text-base">
-                    {srv.shortDesc}
-                  </p>
-                  <span className="inline-block mt-3 bg-badge text-badge-foreground px-4 py-1.5 rounded-full text-sm font-semibold">
-                    {srv.price}
-                  </span>
-                </div>
+                {t.services.briefLink}
+                <span className="sr-only">({t.nav.newTab})</span>
+              </a>
+              {t.services.briefAfter}
+            </p>
+          </div>
+        </Reveal>
+        <div className="service-list">
+          <Reveal>
+            <ServiceRow service={t.services.brand} />
+          </Reveal>
+          <Reveal delay={50}>
+            <ServiceRow service={t.services.web} />
+          </Reveal>
+          <Reveal delay={80}>
+            <ServiceRow service={t.services.commercial} />
+          </Reveal>
+        </div>
+      </div>
 
-                <ChevronDown
-                  className={`text-icon-muted transition-transform duration-300 ${openId === srv.id ? "rotate-180" : ""}`}
-                  size={28}
-                />
-              </button>
-
-              <div
-                className={`px-6 md:px-8 overflow-hidden transition-all duration-300 ${openId === srv.id ? "max-h-96 pb-8 opacity-100" : "max-h-0 opacity-0"}`}
-              >
-                <p className="text-secondary leading-relaxed pt-4 border-t border-border-subtle">
-                  {srv.details}
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <a
-                    href={formLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-bold text-accent hover:underline underline-offset-4"
-                  >
-                    {t.services.requestPackage}
-                  </a>
-
-                  {srv.id === 2 && (
-                    <a
-                      href={MERCADO_LIVRE_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center rounded-full bg-foreground px-5 py-2.5 text-sm font-bold text-surface transition-opacity hover:opacity-80"
-                    >
-                      {t.services.marketplaceCta}
-                    </a>
-                  )}
+      <div className="education-band">
+        <div className="wrap">
+          <Reveal>
+            <article className="service-feature">
+              <div className="edu-heading">
+                <span className="idx">{education.index}</span>
+                <div>
+                  <h3>{education.title}</h3>
+                  <p className="education-lead">{education.lead}</p>
+                  <p className="prose">{education.text}</p>
                 </div>
               </div>
-            </div>
-          ))}
+              <ul className="edu-list">
+                  {education.examples.map((example, index) => (
+                    <li key={example}>
+                      <span>0{index + 1}</span>
+                      {example}
+                    </li>
+                  ))}
+              </ul>
+            </article>
+          </Reveal>
         </div>
+      </div>
+
+      <div className="wrap section section-follow">
+        <div className="service-list">
+          <Reveal>
+            <ServiceRow service={t.services.ai} />
+          </Reveal>
+          <Reveal delay={50}>
+            <ServiceRow service={t.services.special} />
+          </Reveal>
+        </div>
+        <Reveal>
+          <div className="service-close">
+            <h3>{t.services.closeTitle}</h3>
+            <p className="prose">{t.services.closeBody}</p>
+            <p className="prose">{t.services.closeDetail}</p>
+            <div className="close-actions">
+              <a
+                className="btn btn-primary"
+                href={formLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.services.proposal}
+                <ArrowIcon />
+                <span className="sr-only">({t.nav.newTab})</span>
+              </a>
+              <a
+                className="text-link text-link-quiet"
+                href={CONFIG.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.services.whatsapp}
+                <span className="sr-only">({t.nav.newTab})</span>
+              </a>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

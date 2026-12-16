@@ -1,25 +1,43 @@
-import { Navbar } from "./components/Navbar";
+import { About } from "./components/About";
+import { Footer } from "./components/Footer";
+import { Goods } from "./components/Goods";
 import { Hero } from "./components/Hero";
+import { Navbar } from "./components/Navbar";
+import { Portfolio } from "./components/Portfolio";
+import { Process } from "./components/Process";
 import { Services } from "./components/Services";
-import { Benefits, Portfolio, AboutAndReviews, Footer } from "./components/Blocks";
-import { LanguageProvider } from "./i18n/LanguageContext";
+import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
 import { ThemeProvider } from "./theme/ThemeContext";
+
+function Site() {
+  const { t } = useLanguage();
+
+  return (
+    <div className="site">
+      <a className="skip-link" href="#content">
+        {t.nav.skip}
+      </a>
+      <div className="site-frame">
+        <Navbar />
+        <main id="content" tabIndex={-1}>
+          <Hero />
+          <Services />
+          <Portfolio />
+          <About />
+          <Goods />
+          <Process />
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
+}
 
 function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <div className="min-h-screen font-sans bg-background text-foreground">
-          <Navbar />
-          <main>
-            <Hero />
-            <Services />
-            <Benefits />
-            <Portfolio />
-            <AboutAndReviews />
-          </main>
-          <Footer />
-        </div>
+        <Site />
       </LanguageProvider>
     </ThemeProvider>
   );

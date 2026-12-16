@@ -1,100 +1,143 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { CONFIG } from "../data";
 import { useLanguage } from "../i18n/LanguageContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { ArrowIcon } from "./icons";
+import { Wordmark } from "./Wordmark";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { t, formLink } = useLanguage();
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1100px)");
+    const onChange = () => {
+      if (media.matches) setIsOpen(false);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  const close = () => setIsOpen(false);
+
   return (
-    <nav className="fixed w-full top-0 z-50 bg-nav backdrop-blur-md border-b border-border-subtle">
-      <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-        <a href="#" className="text-xl font-bold tracking-tighter text-foreground">
-          {CONFIG.studioName}.
+    <header className="nav">
+      <div className="nav-bar wrap">
+        <a
+          href="#top"
+          className="wordmark-link"
+          aria-label={CONFIG.studioName}
+          onClick={(event) => {
+            event.preventDefault();
+            const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth";
+            window.scrollTo({ top: 0, behavior });
+            close();
+          }}
+        >
+          <Wordmark />
         </a>
 
-        <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
-          <a
-            href="#servicos"
-            className="text-secondary hover:text-foreground transition"
-          >
-            {t.nav.services}
+        <nav className="nav-links" aria-label={CONFIG.studioName}>
+          <a href="#servicos">{t.nav.services}</a>
+          <a href="#portfolio">{t.nav.work}</a>
+          <a href="#sobre">{t.nav.about}</a>
+          <a className="nav-link-quiet" href="#studio-goods">
+            {t.nav.products}
           </a>
-          <a
-            href="#portfolio"
-            className="text-secondary hover:text-foreground transition"
-          >
-            {t.nav.portfolio}
-          </a>
-          <a
-            href="#sobre"
-            className="text-secondary hover:text-foreground transition"
-          >
-            {t.nav.about}
-          </a>
-          <div className="flex items-center gap-2">
+          <div className="nav-tools">
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
           <a
+            className="btn btn-primary btn-nav"
             href={formLink}
             target="_blank"
-            rel="noreferrer"
-            className="bg-button text-button-foreground px-5 py-2.5 rounded-full hover:bg-button-hover transition-colors duration-300 ease-out"
+            rel="noopener noreferrer"
           >
-            {t.nav.requestQuote}
+            {t.nav.proposal}
+            <ArrowIcon />
+            <span className="sr-only">({t.nav.newTab})</span>
           </a>
-        </div>
+        </nav>
 
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="nav-compact">
           <ThemeSwitcher />
           <LanguageSwitcher />
           <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="text-foreground"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
+            type="button"
+            className="nav-toggle"
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setIsOpen((open) => !open)}
           >
-            {isOpen ? <X size={28} /> : <Menu size={28} />}
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            <span className="sr-only">{isOpen ? t.nav.closeMenu : t.nav.openMenu}</span>
           </button>
         </div>
       </div>
 
-      {isOpen && (
-        <div className="md:hidden bg-surface border-b border-border-subtle px-6 py-6 flex flex-col space-y-4">
-          <a
-            href="#servicos"
-            onClick={() => setIsOpen(false)}
-            className="text-lg font-medium text-foreground"
-          >
-            {t.nav.services}
-          </a>
-          <a
-            href="#portfolio"
-            onClick={() => setIsOpen(false)}
-            className="text-lg font-medium text-foreground"
-          >
-            {t.nav.portfolio}
-          </a>
-          <a
-            href="#sobre"
-            onClick={() => setIsOpen(false)}
-            className="text-lg font-medium text-foreground"
-          >
-            {t.nav.about}
-          </a>
-          <a
-            href={formLink}
-            target="_blank"
-            rel="noreferrer"
-            className="bg-button text-button-foreground px-6 py-4 rounded-full font-bold text-center mt-4 hover:bg-button-hover transition-colors duration-300 ease-out"
-          >
-            {t.nav.receiveProposal}
-          </a>
+      <div
+        id="mobile-menu"
+        className={isOpen ? "nav-mobile is-open" : "nav-mobile"}
+        inert={!isOpen}
+      >
+        <div className="nav-mobile-inner">
+          <div className="nav-mobile-links wrap">
+            <a href="#servicos" onClick={close}>
+              {t.nav.services}
+            </a>
+            <a href="#portfolio" onClick={close}>
+              {t.nav.work}
+            </a>
+            <a href="#sobre" onClick={close}>
+              {t.nav.about}
+            </a>
+            <a className="nav-mobile-quiet" href="#studio-goods" onClick={close}>
+              {t.nav.products}
+            </a>
+            <div className="nav-mobile-actions">
+              <a
+                className="btn btn-primary"
+                href={formLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={close}
+              >
+                {t.nav.proposal}
+                <ArrowIcon />
+                <span className="sr-only">({t.nav.newTab})</span>
+              </a>
+              <a
+                className="text-link text-link-quiet"
+                href={CONFIG.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.services.whatsapp}
+                <span className="sr-only">({t.nav.newTab})</span>
+              </a>
+            </div>
+          </div>
         </div>
-      )}
-    </nav>
+      </div>
+    </header>
   );
 }
