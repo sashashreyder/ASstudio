@@ -108,6 +108,7 @@
   --background-alt: #1d3028;
   --text-primary: #e3ece1;
   --text-secondary: #c5d4c2;
+  --text-body: #e5e7e0;
   --text-muted: #a8bba6;
   --border: rgba(227, 236, 225, 0.18);
   --border-subtle: rgba(227, 236, 225, 0.12);
@@ -141,6 +142,12 @@ body {
   line-height: 1.65;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
+}
+
+[data-theme="dark"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 400;
 }
 
 ::selection {
@@ -278,11 +285,12 @@ html.is-lang-switching .site-frame {
 }
 
 .prose {
-  max-width: 46rem;
+  max-width: 54ch;
   color: var(--text-secondary);
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.65;
+  text-align: start;
   text-wrap: pretty;
 }
 
@@ -566,13 +574,17 @@ html.is-lang-switching .site-frame {
 }
 
 .hero-lead {
-  max-width: 38rem;
+  max-width: 44ch;
   margin: 1.15rem 0 0;
   color: var(--text-primary);
-  font-size: clamp(1.12rem, 2vw, 1.35rem);
+  font-size: clamp(1.02rem, 1.35vw, 1.125rem);
   font-weight: 400;
-  line-height: 1.45;
-  text-wrap: pretty;
+  line-height: 1.48;
+  text-wrap: balance;
+}
+
+[data-theme="dark"] .hero-lead {
+  color: #e8eae6;
 }
 
 .hero-body {
@@ -672,7 +684,7 @@ html.is-lang-switching .site-frame {
 .brief {
   display: grid;
   gap: 1rem;
-  max-width: 44rem;
+  max-width: 54ch;
   margin-top: 1.15rem;
 }
 
@@ -839,10 +851,26 @@ html.is-lang-switching .site-frame {
   padding-bottom: 0.85rem;
 }
 
-.portfolio-note {
-  margin: 0.85rem 0 0;
+.portfolio-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+}
+
+.portfolio-pause {
+  margin: 0 0 0.2rem;
   color: var(--text-secondary);
-  text-wrap: balance;
+  font-size: 0.92rem;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.portfolio-pause:hover {
+  color: var(--text-primary);
 }
 
 .portfolio-viewport {
@@ -870,6 +898,23 @@ html.is-lang-switching .site-frame {
   flex: none;
   overflow: hidden;
   border-radius: 8px;
+}
+
+.portfolio-card:focus-visible,
+.portfolio-viewport:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] .portfolio-card:focus-visible,
+[data-theme="dark"] .portfolio-viewport:focus-visible {
+  outline-color: var(--accent);
+}
+
+.portfolio-card > span {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .portfolio-media {
@@ -911,7 +956,7 @@ html.is-lang-switching .site-frame {
   left: -8%;
   top: -6%;
   background: #25473b;
-  opacity: 0.28;
+  opacity: 0.224;
   animation: drift-1 22s ease-in-out infinite;
 }
 
@@ -921,7 +966,7 @@ html.is-lang-switching .site-frame {
   right: -4%;
   top: 18%;
   background: #b7db61;
-  opacity: 0.34;
+  opacity: 0.272;
   animation: drift-2 16s ease-in-out infinite;
 }
 
@@ -931,7 +976,7 @@ html.is-lang-switching .site-frame {
   left: 28%;
   bottom: -12%;
   background: #35584a;
-  opacity: 0.32;
+  opacity: 0.256;
   animation: drift-3 24s ease-in-out infinite;
 }
 
@@ -941,43 +986,43 @@ html.is-lang-switching .site-frame {
   right: 16%;
   bottom: 8%;
   background: #dae4d9;
-  opacity: 0.85;
+  opacity: 0.68;
   animation: drift-4 18s ease-in-out infinite;
 }
 
 .field-5 {
   width: min(300px, 64vw);
   height: min(300px, 64vw);
-  left: 8%;
+  left: -6%;
   top: 42%;
   background: #1d3028;
-  opacity: 0.22;
+  opacity: 0.176;
   animation: drift-5 20s ease-in-out infinite;
 }
 
 [data-theme="dark"] .field-1 {
   background: #35584a;
-  opacity: 0.55;
+  opacity: 0.44;
 }
 
 [data-theme="dark"] .field-2 {
   background: #b7db61;
-  opacity: 0.22;
+  opacity: 0.176;
 }
 
 [data-theme="dark"] .field-3 {
   background: #c5d4c2;
-  opacity: 0.16;
+  opacity: 0.128;
 }
 
 [data-theme="dark"] .field-4 {
   background: #25473b;
-  opacity: 0.42;
+  opacity: 0.336;
 }
 
 [data-theme="dark"] .field-5 {
   background: #e3ece1;
-  opacity: 0.14;
+  opacity: 0.112;
 }
 
 @keyframes drift-1 {
@@ -1031,9 +1076,14 @@ html.is-lang-switching .site-frame {
 
 .about-copy {
   display: grid;
-  gap: 1.05rem;
-  max-width: 44rem;
+  gap: 1rem;
+  max-width: 54ch;
   margin-top: 1.35rem;
+}
+
+.about-copy .prose {
+  max-width: none;
+  text-wrap: balance;
 }
 
 .goods {
@@ -1158,7 +1208,7 @@ html.is-lang-switching .site-frame {
   margin: 0 0 1rem;
   color: var(--text-secondary);
   font-weight: 400;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.65;
   text-wrap: pretty;
 }
@@ -1179,8 +1229,17 @@ html.is-lang-switching .site-frame {
 
 .review footer {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   font-weight: 400;
+}
+
+[data-theme="dark"] .prose,
+[data-theme="dark"] .hero-body,
+[data-theme="dark"] .review p,
+[data-theme="dark"] .review footer {
+  color: var(--text-body);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 .review strong {
@@ -1308,12 +1367,6 @@ html.is-lang-switching .site-frame {
   }
 }
 
-@media (min-width: 720px) {
-  .portfolio-note {
-    white-space: nowrap;
-  }
-}
-
 @media (min-width: 800px) {
   body {
     font-size: 1.125rem;
@@ -1399,6 +1452,14 @@ html.is-lang-switching .site-frame {
   .goods {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     align-items: center;
+  }
+}
+
+@media (max-width: 359px) {
+  .nav-bar.wrap {
+    gap: 0.6rem;
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
   }
 }
 

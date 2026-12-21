@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   useContext,
@@ -38,6 +39,8 @@ function updateDocumentMetadata(language: Language) {
   const { title, description, imageAlt } = translations[language].meta;
   const locale = language === "pt" ? "pt_BR" : "en_US";
   const image = `${CONFIG.siteUrl}/optimized/hero-cinema.jpg`;
+  const pageUrl = `${CONFIG.siteUrl}/`;
+  const alternateLocale = language === "pt" ? "en_US" : "pt_BR";
 
   document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
   document.documentElement.setAttribute("data-lang", language);
@@ -47,12 +50,17 @@ function updateDocumentMetadata(language: Language) {
   upsertMeta("property", "og:title", title);
   upsertMeta("property", "og:description", description);
   upsertMeta("property", "og:locale", locale);
+  upsertMeta("property", "og:locale:alternate", alternateLocale);
   upsertMeta("property", "og:image:alt", imageAlt);
   upsertMeta("property", "og:image", image);
-  upsertMeta("property", "og:url", CONFIG.siteUrl);
+  upsertMeta("property", "og:url", pageUrl);
   upsertMeta("name", "twitter:title", title);
   upsertMeta("name", "twitter:description", description);
   upsertMeta("name", "twitter:image", image);
+  upsertMeta("name", "twitter:image:alt", imageAlt);
+
+  const canonical = document.head.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.setAttribute("href", pageUrl);
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

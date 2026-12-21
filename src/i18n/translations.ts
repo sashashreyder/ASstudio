@@ -57,6 +57,10 @@ interface Copy {
     title: string;
     note: string;
     imageAlt: string;
+    carousel: string;
+    pause: string;
+    play: string;
+    openProject: string;
   };
   about: {
     eyebrow: string;
@@ -116,7 +120,7 @@ export const translations: Record<Language, Copy> = {
       eyebrow: "Estúdio independente · São Paulo",
       line1: "Design, desenvolvimento",
       line2: "e soluções criativas.",
-      lead: "Um estúdio criativo independente que reúne design gráfico, desenvolvimento web, conteúdo comercial e experiências digitais sob medida.",
+      lead: "Um estúdio para design, código e visuais — sem intermediários, só projeto pronto.",
       body: "Da primeira ideia ao projeto pronto.",
       primaryCta: "Peça uma proposta",
       secondaryCta: "Explorar meu trabalho",
@@ -185,6 +189,10 @@ export const translations: Record<Language, Copy> = {
       title: "Trabalhos selecionados",
       note: "Uma seleção de trabalhos anteriores. Mais projetos em breve.",
       imageAlt: "Trabalho do portfólio",
+      carousel: "Carrossel de trabalhos selecionados",
+      pause: "Pausar carrossel",
+      play: "Retomar carrossel",
+      openProject: "Abrir projeto",
     },
     about: {
       eyebrow: "Sobre",
@@ -277,7 +285,7 @@ export const translations: Record<Language, Copy> = {
       eyebrow: "Independent studio · São Paulo",
       line1: "Design, development",
       line2: "& creative solutions.",
-      lead: "An independent creative studio bringing together graphic design, web development, commercial content and custom digital experiences.",
+      lead: "One studio for design, code, and visuals — no middlemen, just finished work.",
       body: "From a first idea to a finished project.",
       primaryCta: "Get a proposal",
       secondaryCta: "Explore my work",
@@ -346,6 +354,10 @@ export const translations: Record<Language, Copy> = {
       title: "Selected Work",
       note: "A selection of my previous work. More projects coming soon.",
       imageAlt: "Portfolio project",
+      carousel: "Selected work carousel",
+      pause: "Pause carousel",
+      play: "Play carousel",
+      openProject: "Open project",
     },
     about: {
       eyebrow: "About",
