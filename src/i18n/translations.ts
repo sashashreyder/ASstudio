@@ -105,7 +105,7 @@ export const translations: Record<Language, Copy> = {
       title: "AS Studio by Aleksandra Shreider — Design, desenvolvimento e soluções criativas",
       description:
         "AS Studio by Aleksandra Shreider é um estúdio criativo independente em São Paulo. Design gráfico, desenvolvimento web, conteúdo comercial e experiências digitais sob medida.",
-      imageAlt: "AS Studio by Aleksandra Shreider, estúdio criativo independente",
+      imageAlt: "Render arquitetônico de uma fachada residencial moderna ao entardecer",
     },
     nav: {
       services: "Serviços",
@@ -276,7 +276,7 @@ export const translations: Record<Language, Copy> = {
       title: "AS Studio by Aleksandra Shreider — Design, development and creative solutions",
       description:
         "AS Studio by Aleksandra Shreider is an independent creative studio in São Paulo. Graphic design, web development, commercial content and custom digital experiences.",
-      imageAlt: "AS Studio by Aleksandra Shreider, an independent creative studio",
+      imageAlt: "Architectural render of a modern residential facade at dusk",
     },
     nav: {
       services: "Services",

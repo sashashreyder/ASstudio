@@ -38,7 +38,7 @@ function upsertMeta(attribute: "name" | "property", key: string, content: string
 function updateDocumentMetadata(language: Language) {
   const { title, description, imageAlt } = translations[language].meta;
   const locale = language === "pt" ? "pt_BR" : "en_US";
-  const image = `${CONFIG.siteUrl}/optimized/hero-cinema.jpg`;
+  const image = `${CONFIG.siteUrl}/og-preview.jpg`;
   const pageUrl = `${CONFIG.siteUrl}/`;
   const alternateLocale = language === "pt" ? "en_US" : "pt_BR";
 
@@ -52,8 +52,10 @@ function updateDocumentMetadata(language: Language) {
   upsertMeta("property", "og:description", description);
   upsertMeta("property", "og:locale", locale);
   upsertMeta("property", "og:locale:alternate", alternateLocale);
-  upsertMeta("property", "og:image:alt", imageAlt);
   upsertMeta("property", "og:image", image);
+  upsertMeta("property", "og:image:width", "1200");
+  upsertMeta("property", "og:image:height", "630");
+  upsertMeta("property", "og:image:alt", imageAlt);
   upsertMeta("property", "og:url", pageUrl);
   upsertMeta("name", "twitter:title", title);
   upsertMeta("name", "twitter:description", description);
