@@ -706,11 +706,15 @@ html.is-lang-switching .site-frame {
 
 @media (max-width: 799px) {
   .hero {
-    min-height: 100svh;
-    min-height: 100dvh;
-    padding-top: calc(var(--nav-h) + var(--space-lg));
-    padding-bottom: var(--space-lg);
-    align-items: safe center;
+    min-height: 0;
+    padding-top: calc(var(--nav-h) + 2.75rem);
+    padding-bottom: 2.75rem;
+    align-items: flex-start;
+  }
+
+  .hero > .hero-grid {
+    /* 30px plus the orbital SVG's ~14px of top whitespace keeps the visible gap near 44px. */
+    gap: 1.875rem;
   }
 
   .hero-actions .hero-secondary {
