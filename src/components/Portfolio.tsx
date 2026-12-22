@@ -14,6 +14,37 @@ import { Reveal } from "./Reveal";
 
 const CARD_STEP = 280 + 16;
 
+function CarouselChevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="portfolio-chevron">
+      <path
+        d={direction === "left" ? "M10 3.5 5.5 8 10 12.5" : "M6 3.5 10.5 8 6 12.5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="portfolio-chevron">
+      <path d="M5.2 3.4h1.8v9.2H5.2zM9 3.4h1.8v9.2H9z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="portfolio-chevron">
+      <path d="M5.4 3.6v8.8L12.2 8z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function PortfolioVideo({
   src,
   playing,
@@ -65,7 +96,13 @@ export function Portfolio() {
   const [pageHidden, setPageHidden] = useState(
     () => typeof document !== "undefined" && document.hidden,
   );
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 799px)").matches,
+  );
+  const [notice, setNotice] = useState("");
   const [visibleVideos, setVisibleVideos] = useState<Record<string, boolean>>({});
+  const noticeTimer = useRef<number | null>(null);
+  const gesture = useRef({ x: 0, scroll: 0, moved: false });
   const drag = useRef({
     offset: 0,
     pointerId: -1,
@@ -82,6 +119,32 @@ export function Portfolio() {
     const onVisibility = () => setPageHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 799px)");
+    const onChange = () => setIsMobile(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+    if (isMobile || reducedMotion) {
+      drag.current.offset = 0;
+      track.style.transform = "none";
+      return;
+    }
+    viewport.scrollLeft = 0;
+  }, [isMobile, reducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -122,6 +185,7 @@ export function Portfolio() {
       const state = drag.current;
       const half = track.scrollWidth / 2;
       const motionPaused = userPaused || pageHidden;
+      const viewport = viewportRef.current;
       if (
         half > 0 &&
         !state.dragging &&
@@ -129,21 +193,36 @@ export function Portfolio() {
         !motionPaused &&
         now >= state.resumeAt
       ) {
-        state.offset += (half / 30000) * dt;
+        if (isMobile && viewport) {
+          viewport.scrollLeft += (half / 30000) * dt;
+        } else {
+          state.offset += (half / 30000) * dt;
+        }
       }
       if (half > 0) {
-        state.offset = ((state.offset % half) + half) % half;
-        track.style.transform = `translate3d(${-state.offset}px, 0, 0)`;
+        if (isMobile && viewport) {
+          if (viewport.scrollLeft >= half) viewport.scrollLeft -= half;
+        } else {
+          state.offset = ((state.offset % half) + half) % half;
+          track.style.transform = `translate3d(${-state.offset}px, 0, 0)`;
+        }
       }
       frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [reducedMotion, language, userPaused, pageHidden]);
+  }, [reducedMotion, language, userPaused, pageHidden, isMobile]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || event.button !== 0) return;
+    if (event.button !== 0) return;
+    const viewport = viewportRef.current;
+    gesture.current = {
+      x: event.clientX,
+      scroll: viewport?.scrollLeft ?? 0,
+      moved: false,
+    };
+    if (reducedMotion) return;
     const state = drag.current;
     state.pointerId = event.pointerId;
     state.startX = event.clientX;
@@ -154,6 +233,8 @@ export function Portfolio() {
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (Math.abs(event.clientX - gesture.current.x) > 8) gesture.current.moved = true;
+    if (isMobile || reducedMotion) return;
     const state = drag.current;
     if (state.pointerId !== event.pointerId) return;
     const dx = event.clientX - state.startX;
@@ -177,20 +258,35 @@ export function Portfolio() {
   };
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const viewport = viewportRef.current;
+    if (viewport && Math.abs(viewport.scrollLeft - gesture.current.scroll) > 4) {
+      gesture.current.moved = true;
+    }
     const state = drag.current;
-    if (state.pointerId !== event.pointerId) return;
-    if (state.dragging) state.suppress = true;
+    if (state.pointerId !== event.pointerId && !isMobile) return;
+    if (state.dragging || gesture.current.moved) state.suppress = true;
     state.dragging = false;
     state.pointerId = -1;
     state.paused = false;
     state.resumeAt = performance.now() + 900;
   };
 
+  const showPdfNotice = () => {
+    setNotice(t.portfolio.openingPdf);
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(""), 5600);
+  };
+
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
-    if (!drag.current.suppress) return;
-    event.preventDefault();
-    event.stopPropagation();
-    drag.current.suppress = false;
+    if (drag.current.suppress || gesture.current.moved) {
+      event.preventDefault();
+      event.stopPropagation();
+      drag.current.suppress = false;
+      gesture.current.moved = false;
+      return;
+    }
+    const link = (event.target as HTMLElement).closest("a");
+    if (link?.getAttribute("href")?.toLowerCase().endsWith(".pdf")) showPdfNotice();
   };
 
   const pause = () => {
@@ -205,8 +301,12 @@ export function Portfolio() {
   };
 
   const nudge = (direction: -1 | 1) => {
-    if (reducedMotion) {
-      viewportRef.current?.scrollBy({ left: direction * CARD_STEP, behavior: "smooth" });
+    if (reducedMotion || isMobile) {
+      viewportRef.current?.scrollBy({
+        left: direction * CARD_STEP,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+      drag.current.resumeAt = performance.now() + 900;
       return;
     }
     drag.current.offset += direction * CARD_STEP;
@@ -257,7 +357,7 @@ export function Portfolio() {
         ) : (
           <img
             src={item.preview}
-            alt=""
+            alt={item.title}
             className="portfolio-media"
             draggable={false}
             loading="lazy"
@@ -270,27 +370,14 @@ export function Portfolio() {
 
   return (
     <section id="portfolio" className="portfolio-section">
-      <div className="wrap section portfolio-head">
+      <div className="wrap portfolio-head">
         <Reveal>
-          <div className="portfolio-heading">
-            <div>
-              <p className="eyebrow">{t.portfolio.eyebrow}</p>
-              <h2 className="section-title">{t.portfolio.title}</h2>
-            </div>
-            {!reducedMotion && (
-              <button
-                type="button"
-                className="portfolio-pause"
-                onClick={() => setUserPaused((paused) => !paused)}
-                aria-pressed={userPaused}
-              >
-                {userPaused ? t.portfolio.play : t.portfolio.pause}
-              </button>
-            )}
-          </div>
+          <p className="eyebrow">{t.portfolio.eyebrow}</p>
+          <h2 className="section-title">{t.portfolio.title}</h2>
         </Reveal>
       </div>
 
+      <div className="portfolio-stage">
       <div
         ref={viewportRef}
         className="portfolio-viewport"
@@ -312,6 +399,39 @@ export function Portfolio() {
           {items.map((item, idx) => renderCard(item, idx))}
         </div>
       </div>
+        <button
+          type="button"
+          className="portfolio-step portfolio-step-prev"
+          aria-label={t.portfolio.previous}
+          onClick={() => nudge(-1)}
+        >
+          <CarouselChevron direction="left" />
+        </button>
+        <button
+          type="button"
+          className="portfolio-step portfolio-step-next"
+          aria-label={t.portfolio.next}
+          onClick={() => nudge(1)}
+        >
+          <CarouselChevron direction="right" />
+        </button>
+        {!reducedMotion && (
+          <button
+            type="button"
+            className="portfolio-pause"
+            onClick={() => setUserPaused((paused) => !paused)}
+            aria-pressed={userPaused}
+            aria-label={userPaused ? t.portfolio.play : t.portfolio.pause}
+          >
+            {userPaused ? <PlayIcon /> : <PauseIcon />}
+          </button>
+        )}
+      </div>
+      {notice ? (
+        <p className="portfolio-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
     </section>
   );
 }

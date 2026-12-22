@@ -47,6 +47,7 @@ function updateDocumentMetadata(language: Language) {
   document.title = title;
 
   upsertMeta("name", "description", description);
+  upsertMeta("property", "og:site_name", CONFIG.brandName);
   upsertMeta("property", "og:title", title);
   upsertMeta("property", "og:description", description);
   upsertMeta("property", "og:locale", locale);

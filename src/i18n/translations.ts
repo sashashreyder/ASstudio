@@ -12,6 +12,7 @@ interface Copy {
     services: string;
     work: string;
     about: string;
+    process: string;
     products: string;
     proposal: string;
     openMenu: string;
@@ -60,7 +61,10 @@ interface Copy {
     carousel: string;
     pause: string;
     play: string;
+    previous: string;
+    next: string;
     openProject: string;
+    openingPdf: string;
   };
   about: {
     eyebrow: string;
@@ -85,27 +89,29 @@ interface Copy {
     reviewsTitle: string;
     reviews: { name: string; business: string; text: string }[];
   };
-  footer: {
+    footer: {
     place: string;
     remoteWork: string;
     instagram: string;
     facebook: string;
     whatsapp: string;
+    kofi: string;
   };
 }
 
 export const translations: Record<Language, Copy> = {
   pt: {
     meta: {
-      title: "AS Studio — Design, desenvolvimento e soluções criativas",
+      title: "AS Studio by Aleksandra Shreider — Design, desenvolvimento e soluções criativas",
       description:
-        "Estúdio criativo independente de Aleksandra Shreider. Design gráfico, desenvolvimento web, conteúdo comercial e experiências digitais sob medida — da primeira ideia ao projeto pronto.",
-      imageAlt: "AS Studio, estúdio criativo independente",
+        "AS Studio by Aleksandra Shreider é um estúdio criativo independente em São Paulo. Design gráfico, desenvolvimento web, conteúdo comercial e experiências digitais sob medida.",
+      imageAlt: "AS Studio by Aleksandra Shreider, estúdio criativo independente",
     },
     nav: {
       services: "Serviços",
       work: "Trabalhos",
       about: "Sobre",
+      process: "Processo",
       products: "Produtos digitais",
       proposal: "Peça uma proposta",
       openMenu: "Abrir menu",
@@ -192,7 +198,11 @@ export const translations: Record<Language, Copy> = {
       carousel: "Carrossel de trabalhos selecionados",
       pause: "Pausar carrossel",
       play: "Retomar carrossel",
+      previous: "Projeto anterior",
+      next: "Próximo projeto",
       openProject: "Abrir projeto",
+      openingPdf:
+        "Abrindo a apresentação do projeto. Use os controles do navegador para voltar ao site.",
     },
     about: {
       eyebrow: "Sobre",
@@ -258,19 +268,21 @@ export const translations: Record<Language, Copy> = {
       instagram: "AS Studio no Instagram",
       facebook: "AS Studio no Facebook",
       whatsapp: "Falar com a AS Studio no WhatsApp",
+      kofi: "Apoie meu trabalho",
     },
   },
   en: {
     meta: {
-      title: "AS Studio — Design, development and creative solutions",
+      title: "AS Studio by Aleksandra Shreider — Design, development and creative solutions",
       description:
-        "Independent creative studio run by Aleksandra Shreider. Graphic design, web development, commercial content and custom digital experiences — from a first idea to a finished project.",
-      imageAlt: "AS Studio, an independent creative studio",
+        "AS Studio by Aleksandra Shreider is an independent creative studio in São Paulo. Graphic design, web development, commercial content and custom digital experiences.",
+      imageAlt: "AS Studio by Aleksandra Shreider, an independent creative studio",
     },
     nav: {
       services: "Services",
       work: "Selected Work",
       about: "About",
+      process: "Process",
       products: "Digital Products",
       proposal: "Get a proposal",
       openMenu: "Open menu",
@@ -357,7 +369,11 @@ export const translations: Record<Language, Copy> = {
       carousel: "Selected work carousel",
       pause: "Pause carousel",
       play: "Play carousel",
+      previous: "Previous project",
+      next: "Next project",
       openProject: "Open project",
+      openingPdf:
+        "Opening project presentation. Use your browser’s back or tab controls to return to the site.",
     },
     about: {
       eyebrow: "About",
@@ -423,6 +439,7 @@ export const translations: Record<Language, Copy> = {
       instagram: "AS Studio on Instagram",
       facebook: "AS Studio on Facebook",
       whatsapp: "Contact AS Studio on WhatsApp",
+      kofi: "Support my work",
     },
   },
 };

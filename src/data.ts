@@ -4,9 +4,11 @@ export const CONFIG = {
   studioName: "AS Studio",
   authorName: "Aleksandra Shreider",
   location: "São Paulo, SP",
+  brandName: "AS Studio by Aleksandra Shreider",
   siteUrl: "https://aleksandras-studio.netlify.app",
   goodsUrl: "https://asstudiogoods.netlify.app/",
   whatsapp: "https://wa.me/5511969652319",
+  kofiUrl: "https://ko-fi.com/tinyglitch",
   social: {
     instagram: "https://www.instagram.com/aleksandras.studio/",
     facebook: "https://www.facebook.com/profile.php?id=61591500913263",

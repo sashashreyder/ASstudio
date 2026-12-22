@@ -2,6 +2,7 @@ import { CONFIG } from "../data";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { Translations } from "../i18n/translations";
 import { ArrowIcon } from "./icons";
+import { WhatsAppCta } from "./WhatsAppCta";
 import { Reveal } from "./Reveal";
 
 function ServiceRow({ service }: { service: Translations["services"]["brand"] }) {
@@ -32,7 +33,7 @@ export function Services() {
             <p className="prose">
               {t.services.briefBefore}
               <a
-                className="inline-link"
+                className="brief-link"
                 href={CONFIG.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -107,15 +108,7 @@ export function Services() {
                 <ArrowIcon />
                 <span className="sr-only">({t.nav.newTab})</span>
               </a>
-              <a
-                className="text-link text-link-quiet"
-                href={CONFIG.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.services.whatsapp}
-                <span className="sr-only">({t.nav.newTab})</span>
-              </a>
+              <WhatsAppCta label={t.services.whatsapp} />
             </div>
           </div>
         </Reveal>

@@ -2,6 +2,7 @@ import { About } from "./components/About";
 import { Footer } from "./components/Footer";
 import { Goods } from "./components/Goods";
 import { Hero } from "./components/Hero";
+import { KofiWidget } from "./components/KofiWidget";
 import { Navbar } from "./components/Navbar";
 import { Portfolio } from "./components/Portfolio";
 import { Process } from "./components/Process";
@@ -28,6 +29,7 @@ function Site() {
           <Process />
         </main>
         <Footer />
+        <KofiWidget />
       </div>
     </div>
   );

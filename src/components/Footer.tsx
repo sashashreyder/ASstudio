@@ -1,6 +1,7 @@
 import { CONFIG } from "../data";
 import { useLanguage } from "../i18n/LanguageContext";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "./icons";
+import { KofiButton } from "./KofiButton";
 import { Wordmark } from "./Wordmark";
 
 export function Footer() {
@@ -50,6 +51,7 @@ export function Footer() {
               <FacebookIcon />
             </a>
           </div>
+          <KofiButton />
           <p>{t.footer.place}</p>
           <p>{t.footer.remoteWork}</p>
         </div>

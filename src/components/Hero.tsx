@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { ArrowIcon } from "./icons";
+import { WhatsAppCta } from "./WhatsAppCta";
 
 function HeroMark() {
   const ref = useRef<HTMLDivElement>(null);
@@ -121,9 +122,10 @@ export function Hero() {
               <ArrowIcon />
               <span className="sr-only">({t.nav.newTab})</span>
             </a>
-            <a className="btn btn-ghost" href="#portfolio">
+            <a className="btn btn-ghost hero-secondary" href="#portfolio">
               {t.hero.secondaryCta}
             </a>
+            <WhatsAppCta label={t.hero.whatsapp} />
           </div>
         </div>
         <HeroMark />

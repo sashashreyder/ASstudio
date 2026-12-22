@@ -1,22 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { CONFIG } from "../data";
 import { useLanguage } from "../i18n/LanguageContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { ArrowIcon } from "./icons";
+import { WhatsAppCta } from "./WhatsAppCta";
 import { Wordmark } from "./Wordmark";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { t, formLink } = useLanguage();
+  const headerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const header = headerRef.current;
+    const focusable = () =>
+      header
+        ? [...header.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
+        : [];
+    menuRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      const outside = !header?.contains(active);
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -37,7 +67,7 @@ export function Navbar() {
   const close = () => setIsOpen(false);
 
   return (
-    <header className="nav">
+    <header className="nav" ref={headerRef}>
       <div className="nav-bar wrap">
         <a
           href="#top"
@@ -59,6 +89,7 @@ export function Navbar() {
           <a href="#servicos">{t.nav.services}</a>
           <a href="#portfolio">{t.nav.work}</a>
           <a href="#sobre">{t.nav.about}</a>
+          <a href="#processo">{t.nav.process}</a>
           <a className="nav-link-quiet" href="#studio-goods">
             {t.nav.products}
           </a>
@@ -82,6 +113,7 @@ export function Navbar() {
           <ThemeSwitcher />
           <LanguageSwitcher />
           <button
+            ref={toggleRef}
             type="button"
             className="nav-toggle"
             aria-expanded={isOpen}
@@ -94,8 +126,17 @@ export function Navbar() {
         </div>
       </div>
 
+      <button
+        type="button"
+        className={isOpen ? "nav-backdrop is-open" : "nav-backdrop"}
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={close}
+      />
+
       <div
         id="mobile-menu"
+        ref={menuRef}
         className={isOpen ? "nav-mobile is-open" : "nav-mobile"}
         inert={!isOpen}
       >
@@ -110,7 +151,10 @@ export function Navbar() {
             <a href="#sobre" onClick={close}>
               {t.nav.about}
             </a>
-            <a className="nav-mobile-quiet" href="#studio-goods" onClick={close}>
+            <a href="#processo" onClick={close}>
+              {t.nav.process}
+            </a>
+            <a href="#studio-goods" onClick={close}>
               {t.nav.products}
             </a>
             <div className="nav-mobile-actions">
@@ -125,15 +169,7 @@ export function Navbar() {
                 <ArrowIcon />
                 <span className="sr-only">({t.nav.newTab})</span>
               </a>
-              <a
-                className="text-link text-link-quiet"
-                href={CONFIG.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.services.whatsapp}
-                <span className="sr-only">({t.nav.newTab})</span>
-              </a>
+              <WhatsAppCta label={t.services.whatsapp} />
             </div>
           </div>
         </div>
