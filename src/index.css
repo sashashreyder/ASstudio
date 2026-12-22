@@ -705,6 +705,14 @@ html.is-lang-switching .site-frame {
 }
 
 @media (max-width: 799px) {
+  .hero {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-top: calc(var(--nav-h) + var(--space-lg));
+    padding-bottom: var(--space-lg);
+    align-items: safe center;
+  }
+
   .hero-actions .hero-secondary {
     display: none;
   }
